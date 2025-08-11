@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Harboursafe Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .current-time {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.1em;
+            color: #bbbbbb;
+        }
+        
+        .harbour-select {
+            text-align: center;
+            margin: 10px auto 20px auto;
+            padding: 0 15px;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .harbour-select select {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .harbour-select select:hover {
+            background-color: #444;
+        }
+        
+        .harbour-select select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.3);
+        }
+        
+        .btn-toggle {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .btn-toggle.active {
+            background-color: #007bff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+        
+        .btn-toggle:hover {
+            background-color: #444;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+        }
+        
+        .graph-container {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            min-width: 1200px;
+            height: 300px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+        
+        .data-table {
+            width: 100%;
+            margin-top: 20px;
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            color: white;
+        }
+        
+        .data-table th {
+            background-color: #333;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        
+        .data-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-table tr:hover {
+            background-color: #2a2a2a;
+        }
+        
+        .graph-title {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .astral-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .astral-card {
+            flex: 1;
+            min-width: 250px;
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .astral-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+        
+        .astral-icon.sun {
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .astral-icon.moon {
+            color: #ADD8E6;
+            text-shadow: 0 0 10px rgba(173, 216, 230, 0.5);
+        }
+        
+        .astral-info {
+            flex: 1;
+        }
+        
+        .astral-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .astral-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .astral-label {
+            color: #bbbbbb;
+        }
+        
+        .astral-value {
+            font-weight: 500;
+        }
+        
+        h2, h4 {
+            color: #ffffff;
+        }
+        
+        .swipe-indicator {
+            display: none;
+            text-align: center;
+            color: #bbbbbb;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .day-section {
+            margin-bottom: 20px;
+        }
+        
+        .day-title {
+            color: #ffffff;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .see-more-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: transparent;
+            color: #bbbbbb;
+            border: none;
+            text-align: center;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .see-more-btn:hover {
+            color: #ffffff;
+        }
+        
+        .hidden-rows {
+            display: none;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        @media (max-width: 768px) {
+            .swipe-indicator {
+                display: block;
+            }
+            
+            .chart-container {
+                min-width: 800px;
+            }
+            
+            .btn-toggle {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .harbour-select {
+                max-width: 100%;
+                padding: 0 20px;
+            }
+            
+            .harbour-select select {
+                padding: 12px 25px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ username }}</h2>
+        <a href="{{ url_for('security.logout') }}" class="btn btn-danger">Logout</a>
+    </div>
+    
+    <div class="current-time">
+        <span id="utc-time"></span>
+    </div>
+    
+    <form method="POST" action="/dashboard" class="mb-4">
+        <div class="harbour-select">
+            <label>Harbour:</label>
+            <select class="form-select" name="harbour">
+                <option selected>Buncrana</option>
+            </select>
+        </div>
+    </form>
+    
+    <!-- Today's Astral Information -->
+    <div class="day-section">
+        <h3 class="day-title">Today</h3>
+        <div class="astral-container">
+            <div class="astral-card">
+                <div class="astral-icon sun">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <div class="astral-info">
+                    <div class="astral-item">
+                        <span class="astral-label">Sunrise</span>
+                        <span class="astral-value">{{ result.sunrise_today }}</span>
+                    </div>
+                    <div class="astral-item">
+                        <span class="astral-label">Sunset</span>
+                        <span class="astral-value">{{ result.sunset_today }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="astral-card">
+                <div class="astral-icon moon">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="astral-info">
+                    <div class="astral-item">
+                        <span class="astral-label">Moon Phase</span>
+                        <span class="astral-value">{{ result.moon_phase }}</span>
+                    </div>
+                    <div class="astral-item">
+                        <span class="astral-label">Moonrise</span>
+                        <span class="astral-value">{{ result.moonrise_today }}</span>
+                    </div>
+                    <div class="astral-item">
+                        <span class="astral-label">Moonset</span>
+                        <span class="astral-value">{{ result.moonset_today }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tomorrow's Astral Information -->
+    <div class="day-section">
+        <h3 class="day-title">Tomorrow</h3>
+        <div class="astral-container">
+            <div class="astral-card">
+                <div class="astral-icon sun">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <div class="astral-info">
+                    <div class="astral-item">
+                        <span class="astral-label">Sunrise</span>
+                        <span class="astral-value">{{ result.sunrise_tomorrow }}</span>
+                    </div>
+                    <div class="astral-item">
+                        <span class="astral-label">Sunset</span>
+                        <span class="astral-value">{{ result.sunset_tomorrow }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="astral-card">
+                <div class="astral-icon moon">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="astral-info">
+                    <div class="astral-item">
+                        <span class="astral-label">Moon Phase</span>
+                        <span class="astral-value">{{ result.moon_phase }}</span>
+                    </div>
+                    <div class="astral-item">
+                        <span class="astral-label">Moonrise</span>
+                        <span class="astral-value">{{ result.moonrise_tomorrow }}</span>
+                    </div>
+                    <div class="astral-item">
+                        <span class="astral-label">Moonset</span>
+                        <span class="astral-value">{{ result.moonset_tomorrow }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="d-flex justify-content-center mb-4" role="group" id="segmentControl">
+        <button type="button" class="btn btn-toggle active" onclick="toggleData('tide')">Tide Data</button>
+        <button type="button" class="btn btn-toggle" onclick="toggleData('weather')">Weather Data</button>
+    </div>
+    
+   <!-- Tide Dashboard -->
+<div id="tideData" style="display: block;">
+    <div class="row">
+        <div class="col-md-6 col-12">
+            <div class="card" style="border-left: 4px solid #FFA500; color: white;">Water Level (LAT): {{ result.water_level_lat }} m</div>
+        </div>
+        <div class="col-md-6 col-12">
+            <div class="card" style="border-left: 4px solid #1E90FF; color: white;">Water Level (OD Malin): {{ result.water_level_od_malin }} m</div>
+        </div>
+    </div>
+    
+    <h4 class="graph-title">Tide Levels (Last 6 hours)</h4>
+    <div class="graph-container">
+        <div class="swipe-indicator">
+            <i class="fas fa-arrows-alt-h"></i> Swipe to view full graph
+        </div>
+        <div class="chart-container">
+            <canvas id="tideChart" width="1200" height="300"></canvas>
+        </div>
+    </div>
+    
+    <h4 class="graph-title">Tide Data Table (Last 6 hours)</h4>
+    <div class="table-wrapper">
+        <table class="data-table" id="tideTable">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>LAT (m)</th>
+                    <th>OD Malin (m)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in tide_table_data[:6] %}
+                <tr>
+                    <td>{{ row.time.strftime('%H:%M') }}</td>
+                    <td>{{ "%.2f"|format(row.Water_Level_LAT) if row.Water_Level_LAT else 'N/A' }}</td>
+                    <td>{{ "%.2f"|format(row.Water_Level_OD_Malin) if row.Water_Level_OD_Malin else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+                {% if tide_table_data|length > 6 %}
+                    {% for row in tide_table_data[6:] %}
+                    <tr class="hidden-rows tide-hidden">
+                        <td>{{ row.time.strftime('%H:%M') }}</td>
+                        <td>{{ "%.2f"|format(row.Water_Level_LAT) if row.Water_Level_LAT else 'N/A' }}</td>
+                        <td>{{ "%.2f"|format(row.Water_Level_OD_Malin) if row.Water_Level_OD_Malin else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+                {% if tide_table_data|length == 0 %}
+                <tr>
+                    <td colspan="3">No tide data available</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        {% if tide_table_data|length > 6 %}
+        <button class="see-more-btn" onclick="toggleMoreRows('tide')" id="tideSeeMoreBtn">
+            <i class="fas fa-chevron-down"></i> See More
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Weather Dashboard -->
+<div id="weatherData" style="display: none;">
+    <div class="row">
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #FFA500; color: white;">Temp: {{ result.temp }} °C</div></div>
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #1E90FF; color: white;">Humidity: {{ result.humidity }}%</div></div>
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #32CD32; color: white;">Pressure: {{ result.pressure }} hPa</div></div>
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #00BFFF; color: white;">Wind Direction: {{ result.wind_dir_degrees }}° ({{ result.wind_dir_compass }})</div></div>
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #9370DB; color: white;">Wind Speed: {{ result.wind_speed }} Knots</div></div>
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #FF4500; color: white;">Wind Gust: {{ result.wind_gust }} Knots</div></div>
+        <div class="col-md-4 col-6"><div class="card" style="border-left: 4px solid #FFA500; color: white;">Wind Force (Beaufort Scale): {{ result.beaufort }}</div></div>
+    </div>
+
+    <h4 class="graph-title">Weather Conditions (Last 6 hours)</h4>
+    <div class="graph-container">
+        <div class="swipe-indicator">
+            <i class="fas fa-arrows-alt-h"></i> Swipe to view full graph
+        </div>
+        <div class="chart-container">
+            <canvas id="weatherChart" width="1200" height="300"></canvas>
+        </div>
+    </div>
+
+    <h4 class="graph-title">Weather Data Table (Last 6 hours)</h4>
+    <div class="table-wrapper">
+        <table class="data-table" id="weatherTable">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Temp (°C)</th>
+                    <th>Humidity (%)</th>
+                    <th>Pressure (hPa)</th>
+                    <th>Wind (Knots)</th>
+                    <th>Direction</th>
+                    <th>Wind Force (Beaufort)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in weather_table_data[:6] %}
+                <tr>
+                    <td>{{ row.time.strftime('%H:%M') }}</td>
+                    <td>{{ "%.1f"|format(row.temperature_2m) if row.temperature_2m else 'N/A' }}</td>
+                    <td>{{ "%.0f"|format(row.relative_humidity_2m) if row.relative_humidity_2m else 'N/A' }}</td>
+                    <td>{{ "%.1f"|format(row.pressure_msl) if row.pressure_msl else 'N/A' }}</td>
+                    <td>{{ "%.1f"|format(row.wind_speed_10m) if row.wind_speed_10m else 'N/A' }}</td>
+                    <td>{{ "%.0f"|format(row.wind_direction_10m) if row.wind_direction_10m else 'N/A' }}°</td>
+                    <td>
+                        {% set ws = row.wind_speed_10m %}
+                        {% if ws is not none %}
+                            {% if ws < 1 %}0 (Calm)
+                            {% elif ws < 4 %}1 (Light Air)
+                            {% elif ws < 7 %}2 (Light Breeze)
+                            {% elif ws < 11 %}3 (Gentle Breeze)
+                            {% elif ws < 16 %}4 (Moderate Breeze)
+                            {% elif ws < 22 %}5 (Fresh Breeze)
+                            {% elif ws < 28 %}6 (Strong Breeze)
+                            {% elif ws < 34 %}7 (Near Gale)
+                            {% elif ws < 41 %}8 (Gale)
+                            {% elif ws < 48 %}9 (Strong Gale)
+                            {% elif ws < 56 %}10 (Storm)
+                            {% elif ws < 64 %}11 (Violent Storm)
+                            {% else %}12 (Hurricane)
+                            {% endif %}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+
+                {% if weather_table_data|length > 6 %}
+                    {% for row in weather_table_data[6:] %}
+                    <tr class="hidden-rows weather-hidden">
+                        <td>{{ row.time.strftime('%H:%M') }}</td>
+                        <td>{{ "%.1f"|format(row.temperature_2m) if row.temperature_2m else 'N/A' }}</td>
+                        <td>{{ "%.0f"|format(row.relative_humidity_2m) if row.relative_humidity_2m else 'N/A' }}</td>
+                        <td>{{ "%.1f"|format(row.pressure_msl) if row.pressure_msl else 'N/A' }}</td>
+                        <td>{{ "%.1f"|format(row.wind_speed_10m) if row.wind_speed_10m else 'N/A' }}</td>
+                        <td>{{ "%.0f"|format(row.wind_direction_10m) if row.wind_direction_10m else 'N/A' }}°</td>
+                        <td>
+                            {% set ws = row.wind_speed_10m %}
+                            {% if ws is not none %}
+                                {% if ws < 1 %}0 (Calm)
+                                {% elif ws < 4 %}1 (Light Air)
+                                {% elif ws < 7 %}2 (Light Breeze)
+                                {% elif ws < 11 %}3 (Gentle Breeze)
+                                {% elif ws < 16 %}4 (Moderate Breeze)
+                                {% elif ws < 22 %}5 (Fresh Breeze)
+                                {% elif ws < 28 %}6 (Strong Breeze)
+                                {% elif ws < 34 %}7 (Near Gale)
+                                {% elif ws < 41 %}8 (Gale)
+                                {% elif ws < 48 %}9 (Strong Gale)
+                                {% elif ws < 56 %}10 (Storm)
+                                {% elif ws < 64 %}11 (Violent Storm)
+                                {% else %}12 (Hurricane)
+                                {% endif %}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+
+                {% if weather_table_data|length == 0 %}
+                <tr>
+                    <td colspan="7">No weather data available</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if weather_table_data|length > 6 %}
+    <button class="see-more-btn" onclick="toggleMoreRows('weather')" id="weatherSeeMoreBtn">
+        <i class="fas fa-chevron-down"></i> See More
+    </button>
+    {% endif %}
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Hammer.js for touch gestures
+            const tideGraphContainer = document.querySelector('#tideData .graph-container');
+            const weatherGraphContainer = document.querySelector('#weatherData .graph-container');
+            
+            if (tideGraphContainer) {
+                const hammertimeTide = new Hammer(tideGraphContainer);
+                hammertimeTide.on('pan', function(ev) {
+                    tideGraphContainer.scrollLeft -= ev.deltaX;
+                });
+            }
+            
+            if (weatherGraphContainer) {
+                const hammertimeWeather = new Hammer(weatherGraphContainer);
+                hammertimeWeather.on('pan', function(ev) {
+                    weatherGraphContainer.scrollLeft -= ev.deltaX;
+                });
+            }
+
+            // Tide Chart
+            const tideData = JSON.parse('{{ tide_graph_data|safe }}');
+            const tideCtx = document.getElementById('tideChart').getContext('2d');
+            const tideChart = new Chart(tideCtx, {
+                type: 'line',
+                data: {
+                    labels: tideData.times,
+                    datasets: [
+                        {
+                            label: 'Water Level (LAT)',
+                            data: tideData.levels_lat,
+                            borderColor: '#FFA500',
+                            backgroundColor: 'rgba(255, 165, 0, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Water Level (OD Malin)',
+                            data: tideData.levels_od,
+                            borderColor: '#1E90FF',
+                            backgroundColor: 'rgba(30, 144, 255, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#333',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#ffffff',
+                                maxRotation: 45,
+                                minRotation: 45
+                            },
+                            grid: {
+                                color: '#333'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#ffffff'
+                            },
+                            grid: {
+                                color: '#333'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Water Level (m)',
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Weather Chart
+            const weatherData = JSON.parse('{{ weather_graph_data|safe }}');
+            const weatherCtx = document.getElementById('weatherChart').getContext('2d');
+            const weatherChart = new Chart(weatherCtx, {
+                type: 'line',
+                data: {
+                    labels: weatherData.times,
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: weatherData.temperatures,
+                            borderColor: '#FFA500',
+                            backgroundColor: 'rgba(255, 165, 0, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Humidity (%)',
+                            data: weatherData.humidities,
+                            borderColor: '#1E90FF',
+                            backgroundColor: 'rgba(30, 144, 255, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Pressure (hPa)',
+                            data: weatherData.pressures,
+                            borderColor: '#32CD32',
+                            backgroundColor: 'rgba(50, 205, 50, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            yAxisID: 'y2'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#333',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#ffffff',
+                                maxRotation: 45,
+                                minRotation: 45
+                            },
+                            grid: {
+                                color: '#333'
+                            }
+                        },
+                        y: {
+                            position: 'left',
+                            ticks: {
+                                color: '#FFA500'
+                            },
+                            grid: {
+                                color: '#333'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Temperature (°C)',
+                                color: '#FFA500'
+                            }
+                        },
+                        y1: {
+                            position: 'right',
+                            ticks: {
+                                color: '#1E90FF'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Humidity (%)',
+                                color: '#1E90FF'
+                            }
+                        },
+                        y2: {
+                            position: 'right',
+                            ticks: {
+                                color: '#32CD32'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Pressure (hPa)',
+                                color: '#32CD32'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // UTC Time Display
+            function updateUtcTime() {
+                const now = new Date();
+                const utcString = now.toISOString().replace('T', ' ').split('.')[0] + " UTC";
+                document.getElementById('utc-time').textContent = utcString;
+            }
+
+            setInterval(updateUtcTime, 1000); // update every second
+            updateUtcTime(); // initial call
+        });
+
+        // Toggle between tide and weather data
+        function toggleData(type) {
+            document.querySelectorAll('#segmentControl .btn').forEach(btn => btn.classList.remove('active'));
+            if (type === 'tide') {
+                document.getElementById('tideData').style.display = 'block';
+                document.getElementById('weatherData').style.display = 'none';
+                document.querySelector('#segmentControl button:nth-child(1)').classList.add('active');
+                setTimeout(() => {
+                    if (window.tideChart) {
+                        window.tideChart.resize();
+                    }
+                }, 100);
+            } else {
+                document.getElementById('tideData').style.display = 'none';
+                document.getElementById('weatherData').style.display = 'block';
+                document.querySelector('#segmentControl button:nth-child(2)').classList.add('active');
+                setTimeout(() => {
+                    if (window.weatherChart) {
+                        window.weatherChart.resize();
+                    }
+                }, 100);
+            }
+        }
+
+        // Toggle more rows in tables
+        function toggleMoreRows(type) {
+            const hiddenRows = document.querySelectorAll(`.${type}-hidden`);
+            const button = document.querySelector(`#${type}SeeMoreBtn`);
+            
+            let allHidden = true;
+            hiddenRows.forEach(row => {
+                if (row.style.display === 'table-row') {
+                    allHidden = false;
+                }
+            });
+            
+            if (allHidden) {
+                // Show all hidden rows
+                hiddenRows.forEach(row => {
+                    row.style.display = 'table-row';
+                });
+                button.innerHTML = '<i class="fas fa-chevron-up"></i> See Less';
+            } else {
+                // Hide all hidden rows
+                hiddenRows.forEach(row => {
+                    row.style.display = 'none';
+                });
+                button.innerHTML = '<i class="fas fa-chevron-down"></i> See More';
+            }
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.tideChart) {
+                window.tideChart.resize();
+            }
+            if (window.weatherChart) {
+                window.weatherChart.resize();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather Details</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background-color: #eef2f7; }
+    h1 { margin-bottom: 10px; }
+    .weather-info { max-width: 400px; background: white; padding: 15px; border-radius: 6px; box-shadow: 0 0 8px #ccc; }
+    .item { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Weather Details</h1>
+  <div class="weather-info">
+    <div class="item"><strong>Temperature:</strong> {{ result.temp }} °C</div>
+    <div class="item"><strong>Humidity:</strong> {{ result.humidity }} %</div>
+    <div class="item"><strong>Pressure:</strong> {{ result.pressure }} hPa</div>
+    <div class="item"><strong>Wind Speed:</strong> {{ result.wind_speed }} m/s</div>
+    <div class="item"><strong>Wind Direction:</strong> {{ result.wind_dir }} °</div>
+    <div class="item"><strong>Precipitation:</strong> N/A</div>
+    <div class="item"><strong>Time:</strong> {{ local_time }}</div>
+  </div>
+</body>
+</html>

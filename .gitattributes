@@ -1,0 +1,10 @@
+*.csv filter=lfs diff=lfs merge=lfs -text
+tide.csv filter=lfs diff=lfs merge=lfs -text
+weather.csv filter=lfs diff=lfs merge=lfs -text
+* text=auto
+*.py text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
